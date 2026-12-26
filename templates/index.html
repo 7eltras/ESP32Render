@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Практическое занятие 4</title>
+
+    <!-- автооновлення кажні 5 сек -->
+    <meta http-equiv="refresh" content="5">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background: #f5f7fa;
+            color: #222;
+        }
+
+        h1.main-title {
+            text-align: center;
+            color: #1a3e72;
+            border-bottom: 3px solid #1a3e72;
+            padding-bottom: 10px;
+        }
+
+        .datetime {
+            text-align: center;
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .thermometer-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .thermometer {
+            position: relative;
+            width: 40px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .thermometer .tube {
+            width: 20px;
+            height: 160px;
+            background: #e0e0e0;
+            border: 2px solid #888;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .thermometer .fill {
+            width: 100%;
+            background: linear-gradient(to top, #ff3b30, #ff9500);
+            transition: height 0.6s ease;
+        }
+
+        .thermometer .bulb {
+            width: 40px;
+            height: 40px;
+            background: #ff3b30;
+            border: 2px solid #888;
+            border-radius: 50%;
+            margin-top: -6px;
+        }
+
+        .temp-value {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1a3e72;
+        }
+
+        .temp-label {
+            font-size: 16px;
+            color: #666;
+        }
+
+        h3 {
+            color: #1a3e72;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table th {
+            background: #1a3e72;
+            color: #fff;
+            padding: 10px;
+            text-align: left;
+        }
+
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title">Практичне заняття 4 — IoT-моніторинг ESP32</h1>
+
+    <div class="datetime">
+        Виконав: <b>Денисенко Денис Олександрович</b>, гр. <b>СТМм-26-1</b> (Варіант 3)<br>
+        📅 {{ now.strftime("%d.%m.%Y") }} &nbsp;|&nbsp; 🕒 {{ now.strftime("%H:%M:%S") }}
+    </div>
+
+    <div class="thermometer-card">
+        <div class="thermometer">
+            <div class="tube">
+                {# обчислюємо процент заповнення: 0..50 °C → 0..100% #}
+                {% set percent = ((latest_temperature | float) / 50 * 100) if latest_temperature else 0 %}
+                {% if percent < 0 %}{% set percent = 0 %}{% endif %}
+                {% if percent > 100 %}{% set percent = 100 %}{% endif %}
+                <div class="fill" style="height: {{ percent }}%;"></div>
+            </div>
+            <div class="bulb"></div>
+        </div>
+
+        <div>
+            <div class="temp-label">🌡 Поточна температура</div>
+            {% if latest_temperature %}
+                <div class="temp-value">{{ latest_temperature }} °C</div>
+            {% else %}
+                <div class="temp-value" style="color:#999;">— °C</div>
+                <div class="temp-label">Немає даних</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <h3>Останні вимірювання:</h3>
+
+    {% if temps %}
+        <table>
+            <tr>
+                <th>Температура</th>
+                <th>Час</th>
+            </tr>
+            {% for t in temps %}
+            <tr>
+                <td>{{ t.value }} °C</td>
+                <td>{{ t.time.strftime("%d.%m.%Y %H:%M:%S") }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="no-data">Вимірювань поки немає</p>
+    {% endif %}
+
+    <hr>
+
+</body>
+</html>
